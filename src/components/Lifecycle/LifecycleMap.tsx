@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import type { LifecycleStructure, Process } from '../../types/lifecycle.ts'
 import { compactProcessTitle, nextProcessIndex, processMapSummary } from '../../utils/lifecycleMap.ts'
@@ -21,10 +21,25 @@ export function LifecycleMap({ structure, regionId, selectedId, onSelect, reposi
   const summary = (selectedId ? processMapSummary(structure, selectedId) : null)
   const activeId = summary?.process.id ?? null
   const buttons = useRef(new Map<string, HTMLButtonElement>())
+  const pendingScroll = useRef<string | null>(null)
   const id = useId()
   const panelId = `${id}-panel`
   const headingId = `${id}-heading`
   const columns = useLifecycleMapLayout()
+
+  useEffect(() => {
+    if (!activeId || pendingScroll.current !== activeId) return
+    pendingScroll.current = null
+    if (!window.matchMedia('(min-width: 769px)').matches) return
+    const frame = requestAnimationFrame(() => {
+      const panel = document.getElementById(panelId)
+      if (!panel) return
+      const top = panel.getBoundingClientRect().top
+      const desiredTop = window.innerHeight * 0.55
+      if (top > desiredTop) window.scrollBy({ top: top - desiredTop, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [activeId, panelId])
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (event.key === 'Escape') {
@@ -47,7 +62,7 @@ export function LifecycleMap({ structure, regionId, selectedId, onSelect, reposi
         ref={element => { if (element) buttons.current.set(process.id, element); else buttons.current.delete(process.id) }}
         aria-label={`Процесс ${String(process.order).padStart(2, '0')}: ${process.title}`}
         aria-pressed={selected} aria-expanded={selected} aria-controls={selected ? panelId : undefined}
-        title={process.title} onClick={() => onSelect(selected ? null : process.id)} onKeyDown={event => onKeyDown(event, index)}>
+        title={process.title} onClick={() => { pendingScroll.current = selected ? null : process.id; onSelect(selected ? null : process.id) }} onKeyDown={event => onKeyDown(event, index)}>
         <span className="lifecycle-process-top"><span className="lifecycle-number">{String(process.order).padStart(2, '0')}</span><span aria-hidden="true">{selected ? '−' : '+'}</span></span>
         <svg className="lifecycle-process-mark" viewBox="0 0 64 28" aria-hidden="true" fill="none"><path d="M1 26h62M10 26V12h14V3h19v23M24 12h29v14M29 8h9M29 14h9M29 20h9M15 18h4" /></svg>
         <span className="lifecycle-process-title"><span className="lifecycle-process-title-full">{process.title}</span><span className="lifecycle-process-title-short" aria-hidden="true">{compactProcessTitle(process.title)}</span></span>
