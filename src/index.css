@@ -60,6 +60,7 @@ h2 { font-size: clamp(21px, 2vw, 27px); line-height: 1.35; font-weight: 550; let
 .search input::placeholder { color: var(--color-muted); opacity: 1; }
 
 .main-content { width: 100%; max-width: var(--content-width); margin: 0 auto; padding: 56px var(--space-8) 80px; flex: 1; }
+.main-content:focus-visible { outline: none; }
 .eyebrow { display: flex; gap: var(--space-3); margin-bottom: var(--space-4); text-transform: uppercase; letter-spacing: 1.6px; font-size: 11px; font-weight: 600; color: var(--color-beige); }
 .eyebrow span { color: var(--color-muted); font-family: var(--font-mono); }
 .page-description { color: var(--color-muted); max-width: 700px; margin-top: var(--space-4); font-size: 16px; }
