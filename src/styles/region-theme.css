@@ -59,3 +59,8 @@ body { animation: none; }
   .app-layout[data-region], .app-layout::before, .app-layout::after, .app-layout * { transition: none !important; }
   .app-layout[data-region] { animation: none; }
 }
+
+.footer-legal { min-width: 0; max-width: 900px; color: var(--color-muted); font: 12px/1.5 var(--font-sans); text-transform: none; letter-spacing: normal; overflow-wrap: anywhere; }
+.footer-legal p + p { margin-top: 8px; }
+.footer-legal a { text-decoration: underline; }
+.footer-credit { flex-shrink: 0; }

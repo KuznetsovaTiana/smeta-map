@@ -20,7 +20,7 @@ let NodeContentView: ComponentType<{ content: NodeContent }>
 let MaterialList: ComponentType<{ materials: Material[]; types: MaterialType[] }>
 let QueryFeedback: ComponentType<{ state: { status: string; message?: string; error?: { code: 'source-error'; message: string }; reload: () => Promise<void> }; regionId: string }>
 let LifecycleMap: ComponentType<{ structure: LifecycleStructure; regionId: string; selectedId: string | null; onSelect: (id: string | null) => void }>
-let LifecycleProcessRows: ComponentType<{ processes: Process[]; columns: 2 | 3; activeId: string | null; renderCard: (process: Process, index: number) => ReactNode; panel: ReactNode }>
+let LifecycleProcessRows: ComponentType<{ processes: Process[]; columns: 1 | 2 | 3; activeId: string | null; renderCard: (process: Process, index: number) => ReactNode; panel: ReactNode }>
 
 before(async () => {
   server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' })
@@ -31,6 +31,23 @@ before(async () => {
   LifecycleProcessRows = (await server.ssrLoadModule('/src/components/Lifecycle/LifecycleProcessRows.tsx')).LifecycleProcessRows
 })
 after(async () => { await server?.close() })
+
+test('mobile process panel follows the selected card before the next card', async () => {
+  const result = await contentRepository.getStructure('moscow')
+  assert.equal(result.status, 'success')
+  if (result.status !== 'success') throw new Error('Missing structure')
+  const processes = [...result.data.processes].sort((a, b) => a.order - b.order)
+  for (let index = 0; index < 3; index++) {
+    const html = renderToStaticMarkup(createElement(LifecycleProcessRows, {
+      processes, columns: 1, activeId: processes[index].id,
+      renderCard: (process: Process) => createElement('li', { key: process.id }, `card-${process.id}`),
+      panel: createElement('div', null, 'selected-panel'),
+    }))
+    assert.ok(html.indexOf(`card-${processes[index].id}`) < html.indexOf('selected-panel'))
+    assert.ok(html.indexOf('selected-panel') < html.indexOf(`card-${processes[index + 1].id}`))
+    assert.equal((html.match(/selected-panel/g) ?? []).length, 1)
+  }
+})
 
 test('публичные материалы открываются в новой вкладке; недоступные не получают фиктивных ссылок', () => {
   for (const catalog of lifecycleContent.catalogs) {

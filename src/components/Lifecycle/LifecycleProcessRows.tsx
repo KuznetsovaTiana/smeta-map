@@ -4,7 +4,7 @@ import { groupProcessRows } from '../../utils/lifecycleMap.ts'
 
 interface Props {
   processes: Process[]
-  columns: 2 | 3
+  columns: 1 | 3
   activeId: string | null
   renderCard: (process: Process, index: number) => ReactNode
   panel: ReactNode

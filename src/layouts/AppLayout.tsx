@@ -15,6 +15,12 @@ export function AppLayout() {
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus() }}>Перейти к содержимому</a>
     <Header />
     <main id="main-content" className="main-content" tabIndex={-1}><Outlet /></main>
-    <footer className="footer"><span className="footer-credit">made by Кильдеева Татьяна Игоревна</span></footer>
+    <footer className="footer">
+      <div className="footer-legal">
+        <p>© 2025 ООО «ТАСМЕТА»</p>
+        <p>Обращаем Ваше внимание, что информация, указанная выше, носит исключительно ознакомительный характер и ни при каких условиях не является публичной офертой.</p>
+        <p>Пользователь вправе использовать информацию с сайта только в информационных целях при условии обязательного указания источника (КИЛЬДЕЕВА ТАТЬЯНА ИГОРЕВНА: ООО «ТАСМЕТА», URL: <a href="https://smetnoe-delo.website.yandexcloud.net" target="_blank" rel="noopener noreferrer">https://smetnoe-delo.website.yandexcloud.net</a>) и соблюдения иных условий, по договоренности с ООО «ТАСМЕТА».</p>
+      </div>
+    </footer>
   </div>
 }

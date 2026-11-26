@@ -25,6 +25,7 @@
 .lifecycle-map-heading h2 { margin: 0; font-size: 22px; }
 .lifecycle-map-heading > span { flex-shrink: 0; font: 11px var(--font-mono); color: var(--color-muted); text-transform: uppercase; letter-spacing: 1px; }
 .lifecycle-map-viewport { min-width: 0; width: 100%; max-width: 100%; overflow-x: clip; padding-inline: 6px; }
+.lifecycle-home > details.lifecycle-card { height: auto; width: calc(100% - 12px); margin: 16px 6px 0; }
 .lifecycle-map-track { position: relative; display: grid; grid-template-columns: var(--lifecycle-columns); align-items: center; gap: var(--map-gap); min-height: 0; list-style: none; padding: 12px 0; margin: 0; transition: grid-template-columns 440ms cubic-bezier(.2,.7,.25,1); }
 .lifecycle-map-track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--color-border); pointer-events: none; }
 .lifecycle-map-step { position: relative; min-width: 0; z-index: 1; }
@@ -93,6 +94,17 @@
   .lifecycle-process-mark { width: 40px; height: 18px; }
   .lifecycle-map .lifecycle-process-info { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 16px; }
   .lifecycle-open-process { width: 100%; }
+}
+@media (max-width: 768px) {
+  .lifecycle-map-rows .lifecycle-map-track { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 0; }
+  .lifecycle-map-row-group { position: relative; }
+  .lifecycle-map-row-group + .lifecycle-map-row-group { margin-top: 32px; }
+  .lifecycle-map-rows .lifecycle-map-step:not(:last-child)::after,
+  .lifecycle-map-row-group:not(:last-child)::after {
+    content: ''; display: block; position: absolute; left: 50%; right: auto; top: auto; bottom: -19px;
+    width: 6px; height: 6px; border: 0; border-top: 1px solid var(--accent); border-right: 1px solid var(--accent);
+    transform: translateX(-50%) rotate(135deg); pointer-events: none;
+  }
 }
 /* One architectural field; branches grow along thin vertical guides. */
 .lifecycle-map .lifecycle-tree-panel { display: block; padding: 22px; border: 1px solid var(--color-border); border-top: 2px solid var(--accent); }
